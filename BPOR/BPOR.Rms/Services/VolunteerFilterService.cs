@@ -153,11 +153,13 @@ namespace BPOR.Rms.Services
             var startTimestamp = timeProvider.GetTimestamp();
             var filteredParticipantCount = 0;
             var batchSize = options.Value.FilterCountBatchSize;
+            
+            LogVolunteerFilterConditions(model);
 
             var maxParticipantId = await context.Participants
                 .Select(p => (int?)p.Id)
                 .MaxAsync(token);
-
+            
             for (var startId = 0; startId <= maxParticipantId; startId += batchSize)
             {
                 filteredParticipantCount += await context.Participants
@@ -168,8 +170,11 @@ namespace BPOR.Rms.Services
             }
 
             logger.LogInformation(
-                "Volunteer filter count completed for study {StudyId}: {Count} matches in {DurationMs}ms",
-                model.StudyId, filteredParticipantCount, timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds);
+                "Volunteer filter count completed for study {StudyId}: {Count} matches in {DurationMs}ms using batch size {BatchSize}",
+                model.StudyId,
+                filteredParticipantCount,
+                timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds,
+                batchSize);
 
             return filteredParticipantCount;
         }
@@ -205,6 +210,47 @@ namespace BPOR.Rms.Services
             .DeferredPage(paginationService);
             
             return result;
+        }
+        
+        private void LogVolunteerFilterConditions(VolunteerFilterViewModel model)
+        {
+            logger.LogInformation(
+                "Volunteer filter conditions for study {StudyId}: " +
+                "Contacted={Contacted}, " +
+                "RegisteredInterest={RegisteredInterest}, " +
+                "Recruited={Recruited}, " +
+                "CompletedRegistration={CompletedRegistration}, " +
+                "PreferredContactMethod={PreferredContactMethod}, " +
+                "AreasOfInterest={AreasOfInterest}, " +
+                "IncludeNoAreasOfInterest={IncludeNoAreasOfInterest}, " +
+                "RegistrationFromDate={RegistrationFromDate}, " +
+                "RegistrationToDate={RegistrationToDate}, " +
+                "AgeFrom={AgeFrom}, " +
+                "AgeTo={AgeTo}, " +
+                "GenderOptions={GenderOptions}, " +
+                "GenderSameAsSexRegisteredAtBirth={GenderSameAsSexRegisteredAtBirth}, " +
+                "Ethnicity={Ethnicity}, " +
+                "LongTermCondition={LongTermCondition}, " +
+                "PostcodeDistricts={PostcodeDistricts}, " +
+                "SearchRadiusMiles={SearchRadiusMiles}",
+                model.StudyId,
+                model.SelectedVolunteersContacted,
+                model.SelectedVolunteersRegisteredInterest,
+                model.SelectedVolunteersRecruited,
+                model.SelectedVolunteersCompletedRegistration,
+                model.SelectedVolunteersPreferredContact,
+                string.Join(",", model.SelectedAreasOfInterest),
+                model.IncludeNoAreasOfInterest,
+                model.RegistrationFromDate.ToDateOnly(),
+                model.RegistrationToDate.ToDateOnly(),
+                model.AgeRange.From,
+                model.AgeRange.To,
+                string.Join(",", model.GetGenderOptions()),
+                string.Join(",", model.GetGenderSameAsSexRegisteredAtBirthOptions()),
+                string.Join(",", model.GetEthnicityOptions()),
+                string.Join(",", model.GetHasLongTermCondition()),
+                string.Join(",", model.PostcodeSearch.GetPostcodeDistricts()),
+                model.PostcodeSearch.PostcodeRadiusSearch?.SearchRadiusMiles);
         }
     }
 }
