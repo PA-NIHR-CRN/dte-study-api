@@ -7,9 +7,7 @@ public class ParticipantContactMethodConfiguration : IEntityTypeConfiguration<Pa
 {
     public void Configure(EntityTypeBuilder<ParticipantContactMethod> builder)
     {
-        builder.HasIndex(p => new { p.ContactMethodId })
-            .HasDatabaseName("IX_ParticipantContactMethod_ContactMethodId");
-        builder.HasIndex(p => new { p.ContactMethodId, p.IsDeleted, p.ParticipantId })
-            .HasDatabaseName("IX_ParticipantContactMethod_Method_Deleted_Participant");
+        builder.HasIndex(p => new { p.ContactMethodId });
+        builder.HasIndex(p => new { p.IsDeleted, p.ParticipantId, p.ContactMethodId });
     }
 }

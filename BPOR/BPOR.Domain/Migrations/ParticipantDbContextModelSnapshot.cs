@@ -577,13 +577,11 @@ namespace Dynamo.Stream.Handler.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ContactMethodId")
-                        .HasDatabaseName("IX_ParticipantContactMethod_ContactMethodId");
+                    b.HasIndex("ContactMethodId");
 
                     b.HasIndex("ParticipantId");
 
-                    b.HasIndex("ContactMethodId", "IsDeleted", "ParticipantId")
-                        .HasDatabaseName("IX_ParticipantContactMethod_Method_Deleted_Participant");
+                    b.HasIndex("IsDeleted", "ParticipantId", "ContactMethodId");
 
                     b.ToTable("ParticipantContactMethod");
                 });

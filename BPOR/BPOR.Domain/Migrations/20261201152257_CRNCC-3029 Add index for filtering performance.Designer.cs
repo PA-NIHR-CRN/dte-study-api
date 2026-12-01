@@ -13,7 +13,7 @@ using NetTopologySuite.Geometries;
 namespace BPOR.Domain.Migrations
 {
     [DbContext(typeof(ParticipantDbContext))]
-    [Migration("20261201150318_CRNCC-3029 Add index for filtering performance")]
+    [Migration("20261201152257_CRNCC-3029 Add index for filtering performance")]
     partial class CRNCC3029Addindexforfilteringperformance
     {
         /// <inheritdoc />
@@ -580,13 +580,11 @@ namespace BPOR.Domain.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ContactMethodId")
-                        .HasDatabaseName("IX_ParticipantContactMethod_ContactMethodId");
+                    b.HasIndex("ContactMethodId");
 
                     b.HasIndex("ParticipantId");
 
-                    b.HasIndex("ContactMethodId", "IsDeleted", "ParticipantId")
-                        .HasDatabaseName("IX_ParticipantContactMethod_Method_Deleted_Participant");
+                    b.HasIndex("IsDeleted", "ParticipantId", "ContactMethodId");
 
                     b.ToTable("ParticipantContactMethod");
                 });

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -11,16 +12,16 @@ namespace BPOR.Domain.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateIndex(
-                name: "IX_ParticipantContactMethod_Method_Deleted_Participant",
+                name: "IX_ParticipantContactMethod_IsDeleted_ParticipantId_ContactMeth~",
                 table: "ParticipantContactMethod",
-                columns: new[] { "ContactMethodId", "IsDeleted", "ParticipantId" });
+                columns: new[] { "IsDeleted", "ParticipantId", "ContactMethodId" });
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropIndex(
-                name: "IX_ParticipantContactMethod_Method_Deleted_Participant",
+                name: "IX_ParticipantContactMethod_IsDeleted_ParticipantId_ContactMeth~",
                 table: "ParticipantContactMethod");
         }
     }
