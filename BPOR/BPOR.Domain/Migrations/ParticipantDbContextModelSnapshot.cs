@@ -581,6 +581,8 @@ namespace Dynamo.Stream.Handler.Migrations
 
                     b.HasIndex("ParticipantId");
 
+                    b.HasIndex("IsDeleted", "ParticipantId", "ContactMethodId");
+
                     b.ToTable("ParticipantContactMethod");
                 });
 
