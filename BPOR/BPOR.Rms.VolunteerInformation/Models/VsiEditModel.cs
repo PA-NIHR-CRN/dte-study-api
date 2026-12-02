@@ -36,7 +36,7 @@ public class VsiEditModel
     public string? OtherDetails  { get; set; }
     [Display(Name = "Link to external website:", Description = "Copy and paste the link here")]
     public string? ExternalWebsiteUrl { get; set; }
-    [Display(Name = "Information to register by email", 
+    [Display(Name = "How to take part in this study", 
         Description = "If you want the volunteer to email you to register their interest, what information should they provide in the email?\n")]
     public string? InfoToRegisterByEmail { get; set; }
     [Display(Name = "Link to the pre-screener:", Description = "Copy and paste the link here")]
