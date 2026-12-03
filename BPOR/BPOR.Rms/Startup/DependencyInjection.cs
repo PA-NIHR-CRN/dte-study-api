@@ -5,7 +5,6 @@ using BPOR.Domain.Entities;
 using BPOR.Infrastructure.Clients;
 using BPOR.Rms.Services;
 using Dte.Common.Authentication;
-using Dte.Common.Extensions;
 using Microsoft.EntityFrameworkCore;
 using NIHR.Infrastructure;
 using NIHR.Infrastructure.AspNetCore.DependencyInjection;
@@ -112,8 +111,6 @@ public static class DependencyInjection
         services.AddDbContext<NotificationDbContext>(options =>
             options.UseMySql(notificationConnectionString, ServerVersion.AutoDetect(notificationConnectionString),
                 builder => { builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery); }));
-
-        var logger = services.BuildServiceProvider().GetService<ILoggerFactory>()?.CreateLogger("BPOR.Rms");
         
         var clientsSettings = services.GetSectionAndValidate<ClientsSettings>(configuration);
         if (clientsSettings?.Value?.LocationService?.BaseUrl is null)
@@ -122,7 +119,7 @@ public static class DependencyInjection
         }
 
         services.AddHttpClientWithRetry<IPostcodeMapper, LocationApiClient>(clientsSettings?.Value?.LocationService, 2,
-            logger);
+            "BPOR.Rms");
         services.AddHealthChecks().AddMySql(participantConnectionString).AddCheck<LocationHealthCheck>("Location",
             Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded);
 
@@ -142,10 +139,6 @@ public static class DependencyInjection
             options.ServiceName = "Be Part of Research";
             options.Cookies.Mode = CookieMode.Additional;
             options.Cookies.PolicyLink = configuration.GetValue<string>("CookieOptions:PolicyLink");
-            if (string.IsNullOrWhiteSpace(options.Cookies.PolicyLink))
-            {
-                logger?.LogWarning("CookieOptions.PolicyLink is not configured.");
-            }
         });
 
         if (hostEnvironment.IsDevelopment())
