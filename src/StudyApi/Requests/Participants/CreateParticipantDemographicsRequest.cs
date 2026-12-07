@@ -15,5 +15,6 @@ namespace StudyApi.Requests.Participants
         public bool? Disability { get; set; }
         public string DisabilityDescription { get; set; }
         public IEnumerable<string> HealthConditionInterests { get; set; }
+        public bool? PublicInvolvementNotifications { get; set; }
     }
 }

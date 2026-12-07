@@ -33,6 +33,7 @@ namespace Application.Mappings.Participants
                 ConsentRegistrationAtUtc = source.ConsentRegistrationAtUtc,
                 RemovalOfConsentRegistrationAtUtc = source.RemovalOfConsentRegistrationAtUtc,
                 SelectedLocale = source.SelectedLocale,
+                PublicInvolvementNotifications = source.PublicInvolvementNotifications,
             };
         }
 

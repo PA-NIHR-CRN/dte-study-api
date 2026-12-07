@@ -93,6 +93,7 @@ public class ParticipantService : IParticipantService
             Firstname = request.Firstname,
             Lastname = request.Lastname,
             ConsentRegistration = participant.ConsentRegistration,
+            PublicInvolvementNotifications = participant.PublicInvolvementNotifications,
             DateOfBirth = request.DateOfBirth,
             ConsentRegistrationAtUtc = participant.ConsentRegistration ? _clock.Now() : (DateTime?)null,
             RemovalOfConsentRegistrationAtUtc = (DateTime?)null,

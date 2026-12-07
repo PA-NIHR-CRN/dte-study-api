@@ -11,6 +11,7 @@ using Application.Models.Participants;
 using Domain.Entities.Participants;
 using Dte.Common;
 using Dte.Common.Contracts;
+using Dte.Common.Exceptions;
 using Dte.Common.Extensions;
 using Dte.Common.Http;
 using Dte.Common.Models;
@@ -34,7 +35,8 @@ namespace Application.Participants.V1.Commands.Participants
         public bool? Disability { get; }
         public string DisabilityDescription { get; }
         public IEnumerable<string> HealthConditionInterests { get; }
-
+        public bool? PublicInvolvementNotifications { get; }
+        
         public CreateParticipantDemographicsCommand(string participantId,
             string mobileNumber,
             string landlineNumber,
@@ -45,7 +47,8 @@ namespace Application.Participants.V1.Commands.Participants
             string ethnicBackground,
             bool? disability,
             string disabilityDescription,
-            IEnumerable<string> healthConditionInterests)
+            IEnumerable<string> healthConditionInterests,
+            bool? publicInvolvementNotifications)
         {
             ParticipantId = participantId;
             MobileNumber = mobileNumber;
@@ -58,6 +61,7 @@ namespace Application.Participants.V1.Commands.Participants
             Disability = disability;
             DisabilityDescription = disabilityDescription;
             HealthConditionInterests = healthConditionInterests;
+            PublicInvolvementNotifications = publicInvolvementNotifications;
         }
 
         public class
@@ -157,6 +161,21 @@ namespace Application.Participants.V1.Commands.Participants
                     else
                     {
                         await _participantRepository.CreateParticipantDemographicsAsync(entity);
+                    }
+                    
+                    if (request.PublicInvolvementNotifications.HasValue)
+                    {
+                        var participantDetails =
+                            await _participantRepository.GetParticipantDetailsAsync(request.ParticipantId);
+                        if (participantDetails == null)
+                        {
+                            throw new NotFoundException(
+                                $"No participant details found for participantId: {request.ParticipantId}");
+                        }
+                        participantDetails.PublicInvolvementNotifications =
+                            request.PublicInvolvementNotifications;
+                        participantDetails.UpdatedAtUtc = DateTime.UtcNow;
+                        await _participantRepository.UpdateParticipantDetailsAsync(participantDetails);
                     }
 
                     return Response<object>.CreateSuccessfulResponse(_headerService.GetConversationId());
