@@ -10,6 +10,13 @@
             });
 }
 
+@if (TempData["RecruitedSubmissionSuccess"] is true)
+{
+    <p class="govuk-body govuk-!-font-size-24">
+        <a class="govuk-link" asp-action="Details" asp-controller="Study" asp-route-id="@Model.StudyId">Return to the study details page</a>
+    </p>
+}
+
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
         <div>
