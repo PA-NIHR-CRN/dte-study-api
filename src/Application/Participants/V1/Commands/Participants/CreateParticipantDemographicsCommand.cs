@@ -149,10 +149,12 @@ namespace Application.Participants.V1.Commands.Participants
                         entity.ReceivePublicInvolvementOpportunities = request.ReceivePublicInvolvementOpportunities;
                     }
                     entity.Stage2CompleteUtc = DateTime.UtcNow;
+                    
                     if (request.Address != null)
                     {
                         entity.Address = ParticipantAddressMapper.MapTo(request.Address);
                     }
+                    
                     if (updateExisting)
                     {
                         _logger.LogInformation("Updating participant demographics for {ParticipantId}",
@@ -163,6 +165,7 @@ namespace Application.Participants.V1.Commands.Participants
                     {
                         await _participantRepository.CreateParticipantDemographicsAsync(entity);
                     }
+                    
                     return Response<object>.CreateSuccessfulResponse(_headerService.GetConversationId());
                 }
                 catch (Exception ex)
