@@ -11,7 +11,6 @@ using Application.Models.Participants;
 using Domain.Entities.Participants;
 using Dte.Common;
 using Dte.Common.Contracts;
-using Dte.Common.Exceptions;
 using Dte.Common.Extensions;
 using Dte.Common.Http;
 using Dte.Common.Models;
