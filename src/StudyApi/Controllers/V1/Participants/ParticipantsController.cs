@@ -130,7 +130,8 @@ namespace StudyApi.Controllers.V1.Participants
                 request.EthnicBackground,
                 request.Disability,
                 request.DisabilityDescription,
-                request.HealthConditionInterests
+                request.HealthConditionInterests,
+                request.ReceivePublicInvolvementOpportunities
             );
 
             return Ok(await _mediator.Send(command));
@@ -160,7 +161,8 @@ namespace StudyApi.Controllers.V1.Participants
                 request.Disability,
                 request.DisabilityDescription,
                 request.HealthConditionInterests,
-                request.DateOfBirth
+                request.DateOfBirth,
+                request.ReceivePublicInvolvementOpportunities
             );
 
             return Ok(await _mediator.Send(command));

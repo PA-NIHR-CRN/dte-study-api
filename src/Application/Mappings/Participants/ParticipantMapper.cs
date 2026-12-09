@@ -33,6 +33,7 @@ namespace Application.Mappings.Participants
                 ConsentRegistrationAtUtc = source.ConsentRegistrationAtUtc,
                 RemovalOfConsentRegistrationAtUtc = source.RemovalOfConsentRegistrationAtUtc,
                 SelectedLocale = source.SelectedLocale,
+                ReceivePublicInvolvementOpportunities = source.ReceivePublicInvolvementOpportunities,
             };
         }
 
@@ -52,6 +53,7 @@ namespace Application.Mappings.Participants
                 DisabilityDescription = source.DisabilityDescription,
                 HealthConditionInterests = source.HealthConditionInterests,
                 HasDemographics = source.HasDemographics,
+                ReceivePublicInvolvementOpportunities = source.ReceivePublicInvolvementOpportunities,
                 SelectedLocale = source.SelectedLocale ?? "en-GB"
             };
         }

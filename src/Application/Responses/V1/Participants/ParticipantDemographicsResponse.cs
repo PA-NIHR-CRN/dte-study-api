@@ -20,5 +20,6 @@ namespace Application.Responses.V1.Participants
         public IEnumerable<string> HealthConditionInterests { get; set; }
         public bool ConsentContact { get; set; }
         public bool HasDemographics { get; set; }
+        public bool? ReceivePublicInvolvementOpportunities { get; set; }
     }
 }

@@ -34,7 +34,8 @@ namespace Application.Participants.V1.Commands.Participants
         public bool? Disability { get; }
         public string DisabilityDescription { get; }
         public IEnumerable<string> HealthConditionInterests { get; }
-
+        public bool? ReceivePublicInvolvementOpportunities { get; }
+        
         public CreateParticipantDemographicsCommand(string participantId,
             string mobileNumber,
             string landlineNumber,
@@ -45,7 +46,8 @@ namespace Application.Participants.V1.Commands.Participants
             string ethnicBackground,
             bool? disability,
             string disabilityDescription,
-            IEnumerable<string> healthConditionInterests)
+            IEnumerable<string> healthConditionInterests,
+            bool? receivePublicInvolvementOpportunities)
         {
             ParticipantId = participantId;
             MobileNumber = mobileNumber;
@@ -58,6 +60,7 @@ namespace Application.Participants.V1.Commands.Participants
             Disability = disability;
             DisabilityDescription = disabilityDescription;
             HealthConditionInterests = healthConditionInterests;
+            ReceivePublicInvolvementOpportunities = receivePublicInvolvementOpportunities;
         }
 
         public class
@@ -141,6 +144,10 @@ namespace Application.Participants.V1.Commands.Participants
                     entity.Disability = request.Disability;
                     entity.DisabilityDescription = request.DisabilityDescription;
                     entity.HealthConditionInterests = request.HealthConditionInterests?.ToList();
+                    if (request.ReceivePublicInvolvementOpportunities.HasValue)
+                    {
+                        entity.ReceivePublicInvolvementOpportunities = request.ReceivePublicInvolvementOpportunities;
+                    }
                     entity.Stage2CompleteUtc = DateTime.UtcNow;
 
                     if (request.Address != null)

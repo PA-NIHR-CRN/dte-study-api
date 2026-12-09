@@ -37,6 +37,7 @@ public class Participant
     [DynamoDBProperty] public string DisabilityDescription { get; set; }
     [DynamoDBProperty] public string SelectedLocale { get; set; }
     [DynamoDBProperty] public List<string> HealthConditionInterests { get; set; }
-
+    [DynamoDBProperty] public bool? ReceivePublicInvolvementOpportunities { get; set; }
+    
     public bool HasDemographics => SexRegisteredAtBirth != null;
 }
