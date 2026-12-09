@@ -86,24 +86,6 @@ namespace StudyApi.Controllers.V1.Participants
 
             return Ok(await _mediator.Send(command));
         }
-        
-        /// <summary>
-        /// [Authorize("AnyAuthenticatedUser")] Update public involvement notification preference
-        /// for the logged in participant
-        /// </summary>
-        /// <response code="200">Participant preference updated</response>
-        /// <response code="500">Server side error</response>
-        [SwaggerResponse(StatusCodes.Status200OK, Type = typeof(Response<object>))]
-        [SwaggerResponse(StatusCodes.Status500InternalServerError, Type = null)]
-        [HttpPut("public-involvement-notifications")]
-        public async Task<IActionResult> UpdatePublicInvolvementNotifications(
-            [FromBody] UpdateParticipantPublicInvolvementNotificationsRequest request)
-        {
-            var command = new UpdateParticipantPublicInvolvementNotificationsCommand(
-                User.GetParticipantId(),
-                request.PublicInvolvementNotifications.Value);
-            return Ok(await _mediator.Send(command));
-        }
 
         /// <summary>
         /// [Authorize("AnyAuthenticatedUser")] Get own participant demographics only
@@ -149,7 +131,7 @@ namespace StudyApi.Controllers.V1.Participants
                 request.Disability,
                 request.DisabilityDescription,
                 request.HealthConditionInterests,
-                request.PublicInvolvementNotifications
+                request.ReceivePublicInvolvementOpportunities
             );
 
             return Ok(await _mediator.Send(command));
@@ -179,7 +161,8 @@ namespace StudyApi.Controllers.V1.Participants
                 request.Disability,
                 request.DisabilityDescription,
                 request.HealthConditionInterests,
-                request.DateOfBirth
+                request.DateOfBirth,
+                request.ReceivePublicInvolvementOpportunities
             );
 
             return Ok(await _mediator.Send(command));

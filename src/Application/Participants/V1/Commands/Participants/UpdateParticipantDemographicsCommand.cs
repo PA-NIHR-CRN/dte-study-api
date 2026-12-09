@@ -32,6 +32,7 @@ namespace Application.Participants.V1.Commands.Participants
         public string DisabilityDescription { get; }
         public IEnumerable<string> HealthConditionInterests { get; }
         public DateTime? DateOfBirth { get; set; }
+        public bool? ReceivePublicInvolvementOpportunities { get; }
 
         public UpdateParticipantDemographicsCommand(string participantId,
             string mobileNumber,
@@ -44,7 +45,8 @@ namespace Application.Participants.V1.Commands.Participants
             bool? disability,
             string disabilityDescription,
             IEnumerable<string> healthConditionInterests,
-            DateTime? dateOfBirth
+            DateTime? dateOfBirth,
+            bool? receivePublicInvolvementOpportunities
         )
         {
             ParticipantId = participantId;
@@ -59,6 +61,7 @@ namespace Application.Participants.V1.Commands.Participants
             DisabilityDescription = disabilityDescription;
             HealthConditionInterests = healthConditionInterests;
             DateOfBirth = dateOfBirth;
+            ReceivePublicInvolvementOpportunities = receivePublicInvolvementOpportunities;
         }
 
         public class
@@ -97,6 +100,10 @@ namespace Application.Participants.V1.Commands.Participants
                     entity.HealthConditionInterests = request.HealthConditionInterests?.ToList();
                     entity.DateOfBirth = request.DateOfBirth;
                     entity.UpdatedAtUtc = _clock.Now();
+                    if (request.ReceivePublicInvolvementOpportunities.HasValue)
+                    {
+                        entity.ReceivePublicInvolvementOpportunities = request.ReceivePublicInvolvementOpportunities;
+                    }
 
                     if (request.Address != null)
                     {

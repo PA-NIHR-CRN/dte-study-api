@@ -35,7 +35,7 @@ namespace Application.Participants.V1.Commands.Participants
         public bool? Disability { get; }
         public string DisabilityDescription { get; }
         public IEnumerable<string> HealthConditionInterests { get; }
-        public bool? PublicInvolvementNotifications { get; }
+        public bool? ReceivePublicInvolvementOpportunities { get; }
         
         public CreateParticipantDemographicsCommand(string participantId,
             string mobileNumber,
@@ -48,7 +48,7 @@ namespace Application.Participants.V1.Commands.Participants
             bool? disability,
             string disabilityDescription,
             IEnumerable<string> healthConditionInterests,
-            bool? publicInvolvementNotifications)
+            bool? receivePublicInvolvementOpportunities)
         {
             ParticipantId = participantId;
             MobileNumber = mobileNumber;
@@ -61,7 +61,7 @@ namespace Application.Participants.V1.Commands.Participants
             Disability = disability;
             DisabilityDescription = disabilityDescription;
             HealthConditionInterests = healthConditionInterests;
-            PublicInvolvementNotifications = publicInvolvementNotifications;
+            ReceivePublicInvolvementOpportunities = receivePublicInvolvementOpportunities;
         }
 
         public class
@@ -145,13 +145,15 @@ namespace Application.Participants.V1.Commands.Participants
                     entity.Disability = request.Disability;
                     entity.DisabilityDescription = request.DisabilityDescription;
                     entity.HealthConditionInterests = request.HealthConditionInterests?.ToList();
+                    if (request.ReceivePublicInvolvementOpportunities.HasValue)
+                    {
+                        entity.ReceivePublicInvolvementOpportunities = request.ReceivePublicInvolvementOpportunities;
+                    }
                     entity.Stage2CompleteUtc = DateTime.UtcNow;
-
                     if (request.Address != null)
                     {
                         entity.Address = ParticipantAddressMapper.MapTo(request.Address);
                     }
-
                     if (updateExisting)
                     {
                         _logger.LogInformation("Updating participant demographics for {ParticipantId}",
@@ -162,22 +164,6 @@ namespace Application.Participants.V1.Commands.Participants
                     {
                         await _participantRepository.CreateParticipantDemographicsAsync(entity);
                     }
-                    
-                    if (request.PublicInvolvementNotifications.HasValue)
-                    {
-                        var participantDetails =
-                            await _participantRepository.GetParticipantDetailsAsync(request.ParticipantId);
-                        if (participantDetails == null)
-                        {
-                            throw new NotFoundException(
-                                $"No participant details found for participantId: {request.ParticipantId}");
-                        }
-                        participantDetails.PublicInvolvementNotifications =
-                            request.PublicInvolvementNotifications;
-                        participantDetails.UpdatedAtUtc = DateTime.UtcNow;
-                        await _participantRepository.UpdateParticipantDetailsAsync(participantDetails);
-                    }
-
                     return Response<object>.CreateSuccessfulResponse(_headerService.GetConversationId());
                 }
                 catch (Exception ex)

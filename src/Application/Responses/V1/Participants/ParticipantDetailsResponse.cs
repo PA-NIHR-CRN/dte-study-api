@@ -15,6 +15,6 @@ namespace Application.Responses.V1.Participants
         public DateTime? ConsentRegistrationAtUtc { get; set; }
         public DateTime? RemovalOfConsentRegistrationAtUtc { get; set; }
         public bool HasDemographics { get; set; }
-        public bool? PublicInvolvementNotifications { get; set; }
+        public bool? ReceivePublicInvolvementOpportunities { get; set; }
     }
 }
