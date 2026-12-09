@@ -13,9 +13,9 @@ public static class ParticipantQueryExtensions
     {
         if (selectedVolunteersContacted.HasValue)
         {
-
-            return query.Where(x => x.CampaignParticipant.Any(e => e.Campaign.FilterCriteria.StudyId == studyId) == selectedVolunteersContacted.Value);
-
+            return selectedVolunteersContacted.Value
+                ? query.Where(x => x.CampaignParticipant.Any(e => e.Campaign.FilterCriteria.StudyId == studyId))
+                : query.Where(x => !x.CampaignParticipant.Any(e => e.Campaign.FilterCriteria.StudyId == studyId));
         }
 
         return query;
