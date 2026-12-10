@@ -56,6 +56,7 @@ builder.WebHost.UseStaticWebAssets();
 
 builder.Services.AddControllersWithViews(options =>
 {
+    options.ValidateComplexTypesIfChildValidationFails = true;
     options.Filters.Add<AnyPolicyAuthorizationFilter>();
     options.AddTrustedUriValidation();
 }).AddRazorRuntimeCompilation();
