@@ -43,10 +43,10 @@ public class VsiEditModel
     public string? PreScreenerUrl { get; set; }
 
     [Display(Name = "Research location")]
-    public IEnumerable<VsiSiteModel> Sites { get; set; } = [];
+    public List<VsiSiteModel> Sites { get; set; } = [];
     
-    public IEnumerable<VsiGroupModel> Groups { get; set; } = [];
-    public IEnumerable<VsiContactModel> Contacts { get; set; } = [];
+    public List<VsiGroupModel> Groups { get; set; } = [];
+    public List<VsiContactModel> Contacts { get; set; } = [];
 
     public VsiStatus Status { get; set; }
 }

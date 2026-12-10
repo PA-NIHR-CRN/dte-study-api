@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using BPOR.Rms.Abstractions.Interfaces;
 
 namespace BPOR.Rms.VolunteerInformation.Models;
 
-public class VsiContactModel
+public class VsiContactModel : IId<int>
 {
     public int Id { get; set; }
     
