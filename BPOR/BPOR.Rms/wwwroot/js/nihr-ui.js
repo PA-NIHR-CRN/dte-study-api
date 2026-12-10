@@ -45,13 +45,17 @@ function initialiseOptionSearch() {
                 }
             });
 
-            document.querySelectorAll('.govuk-checkboxes__item.skip-link').forEach(function (item) {
-                item.style.display = searchText ? 'none' : 'flex';
+            var fieldset = search.closest('fieldset');
+            fieldset.querySelectorAll('.govuk-checkboxes__item.skip-link').forEach(function (item, index) {
+                var nextOption = visibleOptions[(index + 1) * 10];
+                item.style.display = nextOption ? 'flex' : 'none';
+                if (nextOption) {
+                    nextOption.parentElement.before(item);
+                }
             });
 
-            var fieldset = search.closest('fieldset');
             var endLink = fieldset.querySelector('.govuk-skip-link.end-of-options');
-            var endFragment = visibleOptions.length ? `#${visibleOptions[visibleOptions.length - 1].id}` : `#${endLink.id}`;
+            var endFragment = visibleOptions.length ? `#${visibleOptions.at(-1).id}` : `#${endLink.id}`;
             fieldset.querySelectorAll('.govuk-skip-link.start-of-options, .govuk-skip-link.options-list').forEach(function (link) {
                 link.href = endFragment;
             });
