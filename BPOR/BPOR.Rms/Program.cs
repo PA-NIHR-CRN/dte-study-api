@@ -1,27 +1,22 @@
-using Amazon;
-using Amazon.CloudWatchLogs;
-using Amazon.Runtime;
 using BPOR.Domain.Entities.Configuration;
 using BPOR.Infrastructure.Services.Development;
 using BPOR.Rms;
+using BPOR.Rms.Extensions;
 using BPOR.Rms.Ms4;
 using BPOR.Rms.Startup;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.Extensions.Options;
 using NIHR.Infrastructure.AspNetCore.Authorization;
 using NIHR.Infrastructure.AspNetCore.TrustedUris;
 using NIHR.Infrastructure.Interfaces;
 using Quartz;
 using Serilog;
 using Serilog.Events;
-using Serilog.Formatting.Json;
-using Serilog.Sinks.AwsCloudWatch;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
     .Enrich.FromLogContext()
-    .WriteTo.Console()
+    .AddConsoleLogger()
     .CreateBootstrapLogger();
 
 Log.Logger.Information("Stating application...");
@@ -29,15 +24,12 @@ Log.Logger.Information("Stating application...");
 var builder = WebApplication
     .CreateBuilder(args);
 
-builder.Services.AddOptions<AwsCloudWatchOptions>().BindConfiguration("AwsCloudWatch");
 
 builder.Services.AddSerilog((services, lc) =>
 {
-    var cloudWatchOptions = services.GetRequiredService<IOptions<AwsCloudWatchOptions>>();
-    lc.ReadFrom.Configuration(builder.Configuration)
+    lc.ReadFrom.Configuration(services.GetRequiredService<IConfiguration>())
         .Enrich.FromLogContext()
-        .WriteTo.Console()
-        .WriteTo.AmazonCloudWatch(cloudWatchOptions.Value.LogGroupName, new JsonFormatter(renderMessage: true));
+        .AddConsoleLogger();
 });
 
 builder.AddNihrConfiguration();

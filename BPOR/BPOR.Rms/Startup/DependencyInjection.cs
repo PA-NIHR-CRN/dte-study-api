@@ -111,6 +111,7 @@ public static class DependencyInjection
         services.AddDbContext<NotificationDbContext>(options =>
             options.UseMySql(notificationConnectionString, ServerVersion.AutoDetect(notificationConnectionString),
                 builder => { builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery); }));
+
         
         var clientsSettings = services.GetSectionAndValidate<ClientsSettings>(configuration);
         if (clientsSettings?.Value?.LocationService?.BaseUrl is null)
@@ -118,8 +119,7 @@ public static class DependencyInjection
             throw new ArgumentException("LocationService configuration is required.", nameof(clientsSettings));
         }
 
-        services.AddHttpClientWithRetry<IPostcodeMapper, LocationApiClient>(clientsSettings?.Value?.LocationService, 2,
-            "BPOR.Rms");
+        services.AddHttpClientWithRetry<IPostcodeMapper, LocationApiClient>(clientsSettings?.Value?.LocationService, 2, "BPOR.Rms");
         services.AddHealthChecks().AddMySql(participantConnectionString).AddCheck<LocationHealthCheck>("Location",
             Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded);
 

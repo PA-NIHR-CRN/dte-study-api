@@ -7,6 +7,10 @@ namespace BPOR.Rms.Startup;
 
 public static class RmsHttpExtensions
 {
+    /// <summary>
+    /// This is a modification of the existing AddHttpClientWithRetry rmethod in Dte.Common such that the logger
+    /// is resolved from the service container rather than being required at the point of registration.
+    /// </summary>
     public static IServiceCollection AddHttpClientWithRetry<TInterface, TImplementation>(this IServiceCollection services, ClientSettings clientSettings, int retryCount, string logCategoryName)
         where TInterface : class where TImplementation : class, TInterface
     {
