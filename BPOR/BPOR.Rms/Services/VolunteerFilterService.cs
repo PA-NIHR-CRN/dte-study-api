@@ -13,6 +13,7 @@ using Microsoft.Extensions.Options;
 using NIHR.GovUk.AspNetCore.Mvc;
 using Rbec.Postcodes;
 using System.Threading;
+using MySqlConnector;
 
 namespace BPOR.Rms.Services
 {
@@ -128,7 +129,7 @@ namespace BPOR.Rms.Services
                     result.AddRange(await volunteerQuery.AsCampaignParticipant().ToArrayAsync(cancellationToken));
                     pageMin = pageMax;
                 }
-                catch (TimeoutException)
+                catch (Exception ex) when (ex is TimeoutException or MySqlException { ErrorCode: MySqlErrorCode.CommandTimeoutExpired })
                 {
                     if (pageSize < options.Value.MinPageSize)
                     {
@@ -149,15 +150,42 @@ namespace BPOR.Rms.Services
 
         public async Task<int> GetFilteredVolunteerCountAsync(VolunteerFilterViewModel model, CancellationToken token = default)
         {
+            var startTimestamp = timeProvider.GetTimestamp();
             int filteredParticipantCount = 0;
             int batchSize = options.Value.FilterCountBatchSize;
 
-            var maxParticipantId = await context.Participants.Select(i => i.Id).MaxAsync();
+            var maxParticipantId = await context.Participants.Select(i => i.Id).MaxAsync(token);
 
             for (int startId = 0; startId <= maxParticipantId; startId += batchSize)
             {
-                filteredParticipantCount += await context.Participants.AsNoTracking().Where(p => p.Id >= startId && p.Id < startId + batchSize).FilterVolunteers(timeProvider, model).CountAsync();
+                filteredParticipantCount += await context.Participants.AsNoTracking().Where(p => p.Id >= startId && p.Id < startId + batchSize).FilterVolunteers(timeProvider, model).CountAsync(token);
             }
+            
+            logger.LogInformation(
+                "Volunteer filter count completed for study {StudyId}: {Count} matches in {DurationMs}ms for query {Query}",
+                model.StudyId, filteredParticipantCount, timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds, 
+                new
+                {
+                    model.StudyId,
+                    model.SelectedVolunteersContacted,
+                    model.SelectedVolunteersRegisteredInterest,
+                    model.SelectedVolunteersRecruited,
+                    model.SelectedVolunteersCompletedRegistration,
+                    model.SelectedVolunteersPreferredContact,
+                    SelectedAreasOfInterest = string.Join(",", model.SelectedAreasOfInterest),
+                    model.IncludeNoAreasOfInterest,
+                    RegistrationFromDate = model.RegistrationFromDate.ToDateOnly(),
+                    RegistrationToDate = model.RegistrationToDate.ToDateOnly(),
+                    AgeRange_From = model.AgeRange.From,
+                    AgeRange_To = model.AgeRange.To,
+                    GenderOptions = string.Join(",", model.GetGenderOptions()),
+                    GenderSameAsSexRegisteredAtBirthOptions = string.Join(",", model.GetGenderSameAsSexRegisteredAtBirthOptions()),
+                    EthnicityOptions = string.Join(",", model.GetEthnicityOptions()),
+                    HasLongTermCondition = string.Join(",", model.GetHasLongTermCondition()),
+                    PostcodeDistricts = string.Join(",", model.PostcodeSearch.GetPostcodeDistricts()),
+                    PostcodeRadiusSearch_SearchRadiusMiles = model.PostcodeSearch.PostcodeRadiusSearch?.SearchRadiusMiles,
+                    PostcodeRadiusSearch_FullPostcode = model.PostcodeSearch.PostcodeRadiusSearch?.FullPostcode
+                });
 
             return filteredParticipantCount;
         }
