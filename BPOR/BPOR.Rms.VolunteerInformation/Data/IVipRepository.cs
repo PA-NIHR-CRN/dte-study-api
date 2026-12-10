@@ -42,4 +42,6 @@ public interface IVipRepository
     
     async Task<bool> IsVipActive(int studyId, CancellationToken cancellationToken)
         => (await GetVipStatus(studyId, cancellationToken)) == VsiStatus.Active;
+
+    Task Save(long studyId, VsiPage data, CancellationToken cancellationToken);
 }

@@ -1,5 +1,6 @@
 using BPOR.Rms.Abstractions.Entities;
 using BPOR.Rms.Abstractions.Enums;
+using BPOR.Rms.Abstractions.Extensions;
 using BPOR.Rms.VolunteerInformation.Data;
 using BPOR.Rms.VolunteerInformation.Models;
 using BPOR.Rms.VolunteerInformation.Settings;
@@ -196,7 +197,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
                     AddressLine5 = site.AddressLine5,
                     Postcode = site.Postcode,
                     Id = site.Id
-                })
+                }).ToList()
             },
             cancellationToken);
 
@@ -266,7 +267,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
                         Description = c.Description,
                         Type = c.Type
                     })
-                })
+                }).ToList()
             },
             cancellationToken);
 
@@ -608,28 +609,33 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
 
     [HttpPost]
     public async Task<IActionResult> Section3_Step1(
+        [FromRoute] int studyId,
         [FromForm] VsiEditModel model,
         CancellationToken cancellationToken)
     {
-        VsiValidator validator = new VsiValidator();
-        validator.ValidateSpecificProperties(model, i => i.PreScreenerUrl).AddToModelState(ModelState);
-
-        // Do this properly - this property is optional in general but mandatory on this one action.
-        if (string.IsNullOrWhiteSpace(model.PreScreenerUrl))
+        var vip = await VipRepository.GetPage(studyId, cancellationToken);
+        var fullModel = CreateModel(vip);
+        fullModel.PreScreenerUrl = model.PreScreenerUrl;
+        
+        if (EditContext.FlowMode == VipFlowMode.Edit)
         {
-            ModelState.AddModelError(nameof(model.PreScreenerUrl),
-                "Enter information to Continue. If this is not relevant to your study, skip this question.");
+            new VsiValidator().ValidateSpecificProperties(fullModel, i => i.PreScreenerUrl).AddToModelState(ModelState);
+            (await new VsiContactMethodValidator().ValidateAsync(fullModel, cancellationToken)).AddToModelState(ModelState);
         }
-
+        else
+        {
+            CreateVsiValidator validator = new CreateVsiValidator();
+            validator.ValidateSpecificProperties(model, i => i.PreScreenerUrl).AddToModelState(ModelState);
+        }
+        
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        await VipRepository.UpdateVsi(EditContext.StudyId, vsi => vsi.PreScreenerUrl = model.PreScreenerUrl,
-            cancellationToken);
-
-        return RedirectNextStep("Section3_Step2");
+        vip.PreScreenerUrl = model.PreScreenerUrl;
+        await VipRepository.Save(studyId, vip, cancellationToken);
+        return RedirectNextStep(RedirectToAction("Section3_Step2", EditContext));
     }
 
     private new IActionResult RedirectToAction([AspMvcAction] string action)
@@ -680,24 +686,28 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         [FromForm] VsiEditModel model,
         CancellationToken cancellationToken)
     {
-        VsiValidator validator = new VsiValidator();
-        validator.ValidateSpecificProperties(model, i => i.ExternalWebsiteUrl).AddToModelState(ModelState);
-
-        // Do this properly - this property is optional in general but mandatory on this one action.
-        if (string.IsNullOrWhiteSpace(model.ExternalWebsiteUrl))
+        var vip = await VipRepository.GetPage(studyId, cancellationToken);
+        var fullModel = CreateModel(vip);
+        fullModel.ExternalWebsiteUrl = model.ExternalWebsiteUrl;
+        
+        if (EditContext.FlowMode == VipFlowMode.Edit)
         {
-            ModelState.AddModelError(nameof(model.ExternalWebsiteUrl),
-                "Enter information to Continue. If this is not relevant to your study, skip this question.");
+            new VsiValidator().ValidateSpecificProperties(fullModel, i => i.ExternalWebsiteUrl).AddToModelState(ModelState);
+            (await new VsiContactMethodValidator().ValidateAsync(fullModel, cancellationToken)).AddToModelState(ModelState);
         }
-
+        else
+        {
+            CreateVsiValidator validator = new CreateVsiValidator();
+            validator.ValidateSpecificProperties(model, i => i.ExternalWebsiteUrl).AddToModelState(ModelState);
+        }
+        
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        await VipRepository.UpdateVsi(studyId, vsi => vsi.ExternalWebsiteUrl = model.ExternalWebsiteUrl,
-            cancellationToken);
-
+        vip.ExternalWebsiteUrl = model.ExternalWebsiteUrl;
+        await VipRepository.Save(studyId, vip, cancellationToken);
         return RedirectNextStep(RedirectToAction("Section3_Step3", EditContext));
     }
 
@@ -719,7 +729,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
                     Organisation = c.Organisation,
                     Email = c.Email,
                     PhoneNumber = c.PhoneNumber
-                })
+                }).ToList()
             },
             cancellationToken);
         if (model == null)
@@ -727,7 +737,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
             return NotFound();
         }
 
-        if (model.Contacts.Any())
+        if (model.Contacts.Any() || EditContext.FlowMode == VipFlowMode.Edit)
         {
             return View(model);
         }
@@ -773,8 +783,19 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
     [HttpPost]
     public async Task<IActionResult> RemoveContact(int studyId, int contactId, CancellationToken cancellationToken)
     {
-        await VipRepository.RemoveContact(studyId, contactId, cancellationToken);
-
+        var vsi = await VipRepository.GetPage(studyId, cancellationToken);
+        var model = CreateModel(vsi);
+        if (model.Contacts.RemoveWithId(contactId))
+        {
+            (await new VsiContactMethodValidator().ValidateAsync(model, cancellationToken)).AddToModelState(ModelState);
+            if (!ModelState.IsValid)
+            {
+                return View("Section3_Step3", CreateModel(vsi));
+            }
+            
+            vsi.Contacts.RemoveWithId(contactId);
+            await VipRepository.Save(studyId, vsi, cancellationToken);
+        }
         return RedirectToAction("Section3_Step3", EditContext);
     }
 
@@ -800,23 +821,27 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         [FromForm] VsiEditModel model,
         CancellationToken cancellationToken)
     {
-        VsiValidator validator = new VsiValidator();
-        validator.ValidateSpecificProperties(model, i => i.InfoToRegisterByEmail).AddToModelState(ModelState);
-
-        // Do this properly - this property is optional in general but mandatory on this one action.
-        if (string.IsNullOrWhiteSpace(model.InfoToRegisterByEmail))
+        var vip = await VipRepository.GetPage(studyId, cancellationToken);
+        var fullModel = CreateModel(vip);
+        fullModel.InfoToRegisterByEmail = model.InfoToRegisterByEmail;
+        
+        if (EditContext.FlowMode == VipFlowMode.Edit)
         {
-            ModelState.AddModelError(nameof(model.InfoToRegisterByEmail),
-                "Enter information to Continue. If this is not relevant to your study, skip this question.");
+            new VsiValidator().ValidateSpecificProperties(fullModel, i => i.InfoToRegisterByEmail).AddToModelState(ModelState);
+            (await new VsiContactMethodValidator().ValidateAsync(fullModel, cancellationToken)).AddToModelState(ModelState);
         }
-
+        else
+        {
+            new CreateVsiValidator().ValidateSpecificProperties(model, i => i.InfoToRegisterByEmail).AddToModelState(ModelState);
+        }
+        
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        await VipRepository.UpdateVsi(studyId, vsi => vsi.InfoToRegisterByEmail = model.InfoToRegisterByEmail,
-            cancellationToken);
+        vip.InfoToRegisterByEmail = model.InfoToRegisterByEmail;
+        await VipRepository.Save(studyId, vip, cancellationToken);
         return RedirectToAction("Section4", new { studyId });
     }
 
@@ -832,9 +857,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         {
             return NotFound();
         }
-
-        ModelState.Clear();
-        (await new VsiValidator().ValidateAsync(model, cancellationToken)).AddToModelState(ModelState);
+        
         return View(model);
     }
 
@@ -856,6 +879,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         
         ModelState.Clear();
         (await new VsiValidator().ValidateAsync(model, cancellationToken)).AddToModelState(ModelState);
+        (await new VsiContactMethodValidator().ValidateAsync(model, cancellationToken)).AddToModelState(ModelState);
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -867,56 +891,61 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
 
     private async Task<VsiEditModel?> GetFullPageModel(int studyId, CancellationToken cancellationToken)
     {
-        return await VipRepository.GetPage(studyId,
-            i => new VsiEditModel
-            {
-                Description = i.Description,
-                StudyType = i.StudyType,
-                WhatYouWillDo = i.WhatYouWillDo,
-                CostReimbursement = i.CostReimbursement,
-                HasIncentive = i.HasIncentive,
-                IncentiveDetails = i.IncentiveDetails,
-                NumberOfVisits = i.NumberOfVisits,
-                StudyDuration = i.StudyDuration,
-                StudyFormat = i.StudyFormat,
-                OtherDetails = i.OtherDetails,
-                ExternalWebsiteUrl = i.ExternalWebsiteUrl,
-                InfoToRegisterByEmail = i.InfoToRegisterByEmail,
-                PreScreenerUrl = i.PreScreenerUrl,
-                Status = i.Status,
+        var vsiPage = await VipRepository.GetPage(studyId, cancellationToken);
+        return vsiPage == null ? null : CreateModel(vsiPage);
+        
+    }
 
-                Contacts = i.Contacts.Select(c => new VsiContactModel
+    private static VsiEditModel? CreateModel(VsiPage? i)
+    {
+        return i == null ? null : new VsiEditModel
+        {
+            Description = i.Description,
+            StudyType = i.StudyType,
+            WhatYouWillDo = i.WhatYouWillDo,
+            CostReimbursement = i.CostReimbursement,
+            HasIncentive = i.HasIncentive,
+            IncentiveDetails = i.IncentiveDetails,
+            NumberOfVisits = i.NumberOfVisits,
+            StudyDuration = i.StudyDuration,
+            StudyFormat = i.StudyFormat,
+            OtherDetails = i.OtherDetails,
+            ExternalWebsiteUrl = i.ExternalWebsiteUrl,
+            InfoToRegisterByEmail = i.InfoToRegisterByEmail,
+            PreScreenerUrl = i.PreScreenerUrl,
+            Status = i.Status,
+
+            Contacts = i.Contacts.Select(c => new VsiContactModel
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Role = c.Role,
+                Organisation = c.Organisation,
+                Email = c.Email,
+                PhoneNumber = c.PhoneNumber
+            }).ToList(),
+            Groups = i.Groups.Select(g => new VsiGroupModel
+            {
+                Id = g.Id,
+                Name = g.Name,
+                Criteria = g.Criteria.Select(c => new VsiGroupCriteriaModel
                 {
                     Id = c.Id,
-                    Name = c.Name,
-                    Role = c.Role,
-                    Organisation = c.Organisation,
-                    Email = c.Email,
-                    PhoneNumber = c.PhoneNumber
-                }),
-                Groups = i.Groups.Select(g => new VsiGroupModel
-                {
-                    Id = g.Id,
-                    Name = g.Name,
-                    Criteria = g.Criteria.Select(c => new VsiGroupCriteriaModel
-                    {
-                        Id = c.Id,
-                        Description = c.Description,
-                        Type = c.Type
-                    })
-                }),
-                Sites = i.Sites.Select(s => new VsiSiteModel
-                {
-                    AddressLine1 = s.AddressLine1,
-                    AddressLine2 = s.AddressLine2,
-                    AddressLine3 = s.AddressLine3,
-                    AddressLine4 = s.AddressLine4,
-                    AddressLine5 = s.AddressLine5,
-                    Postcode = s.Postcode,
-                    Id = s.Id
+                    Description = c.Description,
+                    Type = c.Type
                 })
-            },
-            cancellationToken);
+            }).ToList(),
+            Sites = i.Sites.Select(s => new VsiSiteModel
+            {
+                AddressLine1 = s.AddressLine1,
+                AddressLine2 = s.AddressLine2,
+                AddressLine3 = s.AddressLine3,
+                AddressLine4 = s.AddressLine4,
+                AddressLine5 = s.AddressLine5,
+                Postcode = s.Postcode,
+                Id = s.Id
+            }).ToList()
+        };
     }
 
     public IActionResult NextSteps()
