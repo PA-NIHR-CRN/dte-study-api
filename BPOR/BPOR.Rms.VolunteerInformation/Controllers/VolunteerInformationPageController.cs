@@ -614,8 +614,12 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         CancellationToken cancellationToken)
     {
         var vip = await VipRepository.GetPage(studyId, cancellationToken);
+        if (vip == null)
+        {
+            return NotFound();
+        }
         var fullModel = CreateModel(vip);
-        fullModel.PreScreenerUrl = model.PreScreenerUrl;
+        fullModel!.PreScreenerUrl = model.PreScreenerUrl;
         
         if (EditContext.FlowMode == VipFlowMode.Edit)
         {
@@ -687,8 +691,12 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         CancellationToken cancellationToken)
     {
         var vip = await VipRepository.GetPage(studyId, cancellationToken);
+        if (vip == null)
+        {
+            return NotFound();
+        }
         var fullModel = CreateModel(vip);
-        fullModel.ExternalWebsiteUrl = model.ExternalWebsiteUrl;
+        fullModel!.ExternalWebsiteUrl = model.ExternalWebsiteUrl;
         
         if (EditContext.FlowMode == VipFlowMode.Edit)
         {
@@ -784,8 +792,12 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
     public async Task<IActionResult> RemoveContact(int studyId, int contactId, CancellationToken cancellationToken)
     {
         var vsi = await VipRepository.GetPage(studyId, cancellationToken);
+        if (vsi == null)
+        {
+            return NotFound();
+        }
         var model = CreateModel(vsi);
-        if (model.Contacts.RemoveWithId(contactId))
+        if (model!.Contacts.RemoveWithId(contactId))
         {
             (await new VsiContactMethodValidator().ValidateAsync(model, cancellationToken)).AddToModelState(ModelState);
             if (!ModelState.IsValid)

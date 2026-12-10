@@ -13,6 +13,6 @@ public static class IdExtensions
         {
             list.Remove(itemToRemove);
         }
-        return itemsToRemove.Any();
+        return itemsToRemove.Length != 0;
     }
 }
