@@ -9,15 +9,29 @@ namespace BPOR.Rms;
 
 public static class ParticipantQueryExtensions
 {
-    public static IQueryable<Participant> WhereContacted(this IQueryable<Participant> query, int? studyId, bool? selectedVolunteersContacted)
+    public static IQueryable<Participant> WhereContacted(
+        this IQueryable<Participant> query,
+        int? studyId,
+        bool? selectedVolunteersContacted)
     {
         if (selectedVolunteersContacted.HasValue)
         {
+            Expression<Func<Participant, bool>> wasContacted = participant =>
+                participant.CampaignParticipant.Any(campaignParticipant => 
+                    campaignParticipant.Campaign.FilterCriteria.StudyId == studyId);
 
-            return query.Where(x => x.CampaignParticipant.Any(e => e.Campaign.FilterCriteria.StudyId == studyId) == selectedVolunteersContacted.Value);
+            if (selectedVolunteersContacted.Value)
+            {
+                return query.Where(wasContacted);
+            }
 
+            var wasNotContacted = Expression.Lambda<Func<Participant, bool>>(
+                Expression.Not(wasContacted.Body),
+                wasContacted.Parameters);
+
+            return query.Where(wasNotContacted);
         }
-
+        
         return query;
     }
 
