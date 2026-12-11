@@ -14,25 +14,25 @@ public static class ParticipantQueryExtensions
         int? studyId,
         bool? selectedVolunteersContacted)
     {
-        if (!selectedVolunteersContacted.HasValue)
+        if (selectedVolunteersContacted.HasValue)
         {
-            return query;
+            Expression<Func<Participant, bool>> wasContacted = participant =>
+                participant.CampaignParticipant.Any(campaignParticipant => 
+                    campaignParticipant.Campaign.FilterCriteria.StudyId == studyId);
+
+            if (selectedVolunteersContacted.Value)
+            {
+                return query.Where(wasContacted);
+            }
+
+            var wasNotContacted = Expression.Lambda<Func<Participant, bool>>(
+                Expression.Not(wasContacted.Body),
+                wasContacted.Parameters);
+
+            return query.Where(wasNotContacted);
         }
-
-        Expression<Func<Participant, bool>> wasContacted = participant =>
-            participant.CampaignParticipant.Any(campaignParticipant => 
-                campaignParticipant.Campaign.FilterCriteria.StudyId == studyId);
-
-        if (selectedVolunteersContacted.Value)
-        {
-            return query.Where(wasContacted);
-        }
-
-        var wasNotContacted = Expression.Lambda<Func<Participant, bool>>(
-            Expression.Not(wasContacted.Body),
-            wasContacted.Parameters);
-
-        return query.Where(wasNotContacted);
+        
+        return query;
     }
 
     public static IQueryable<Participant> WhereHasPreferredContactMethod(this IQueryable<Participant> query, int? selectedVolunteersPreferredContact)
