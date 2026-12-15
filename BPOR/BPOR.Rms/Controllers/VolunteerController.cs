@@ -45,6 +45,12 @@ public class VolunteerController(ParticipantDbContext context,
 
     public IActionResult Create()
     {
+        bool isAdmin = currentUserProvider.User.HasRole(Domain.Enums.UserRole.Admin);
+        if (!isAdmin)
+        {
+            return View("Unauthorised");
+        }
+        
         return View(new VolunteerFormViewModel());
     }
 
