@@ -17,21 +17,16 @@ public static class ParticipantQueryExtensions
         if (selectedVolunteersContacted.HasValue)
         {
             Expression<Func<Participant, bool>> wasContacted = participant =>
-                participant.CampaignParticipant.Any(campaignParticipant => 
+                participant.CampaignParticipant.Any(campaignParticipant =>
                     campaignParticipant.Campaign.FilterCriteria.StudyId == studyId);
-
-            if (selectedVolunteersContacted.Value)
-            {
-                return query.Where(wasContacted);
-            }
 
             var wasNotContacted = Expression.Lambda<Func<Participant, bool>>(
                 Expression.Not(wasContacted.Body),
                 wasContacted.Parameters);
 
-            return query.Where(wasNotContacted);
+            return query.Where(selectedVolunteersContacted.Value ? wasContacted : wasNotContacted);
         }
-        
+
         return query;
     }
 
