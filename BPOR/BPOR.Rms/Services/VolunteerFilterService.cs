@@ -153,41 +153,62 @@ namespace BPOR.Rms.Services
             var startTimestamp = timeProvider.GetTimestamp();
             int filteredParticipantCount = 0;
             int batchSize = options.Value.FilterCountBatchSize;
-
-            var maxParticipantId = await context.Participants.Select(i => i.Id).MaxAsync(token);
-
-            for (int startId = 0; startId <= maxParticipantId; startId += batchSize)
+            var query = new
             {
-                filteredParticipantCount += await context.Participants.AsNoTracking().Where(p => p.Id >= startId && p.Id < startId + batchSize).FilterVolunteers(timeProvider, model).CountAsync(token);
-            }
-            
-            logger.LogInformation(
-                "Volunteer filter count completed for study {StudyId}: {Count} matches in {DurationMs}ms for query {Query}",
-                model.StudyId, filteredParticipantCount, timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds, 
-                new
-                {
-                    model.StudyId,
-                    model.SelectedVolunteersContacted,
-                    model.SelectedVolunteersRegisteredInterest,
-                    model.SelectedVolunteersRecruited,
-                    model.SelectedVolunteersCompletedRegistration,
-                    model.SelectedVolunteersPreferredContact,
-                    SelectedAreasOfInterest = string.Join(",", model.SelectedAreasOfInterest),
-                    model.IncludeNoAreasOfInterest,
-                    RegistrationFromDate = model.RegistrationFromDate.ToDateOnly(),
-                    RegistrationToDate = model.RegistrationToDate.ToDateOnly(),
-                    AgeRange_From = model.AgeRange.From,
-                    AgeRange_To = model.AgeRange.To,
-                    GenderOptions = string.Join(",", model.GetGenderOptions()),
-                    GenderSameAsSexRegisteredAtBirthOptions = string.Join(",", model.GetGenderSameAsSexRegisteredAtBirthOptions()),
-                    EthnicityOptions = string.Join(",", model.GetEthnicityOptions()),
-                    HasLongTermCondition = string.Join(",", model.GetHasLongTermCondition()),
-                    PostcodeDistricts = string.Join(",", model.PostcodeSearch.GetPostcodeDistricts()),
-                    PostcodeRadiusSearch_SearchRadiusMiles = model.PostcodeSearch.PostcodeRadiusSearch?.SearchRadiusMiles,
-                    PostcodeRadiusSearch_FullPostcode = model.PostcodeSearch.PostcodeRadiusSearch?.FullPostcode
-                });
+                model.StudyId,
+                model.SelectedVolunteersContacted,
+                model.SelectedVolunteersRegisteredInterest,
+                model.SelectedVolunteersRecruited,
+                model.SelectedVolunteersCompletedRegistration,
+                model.SelectedVolunteersPreferredContact,
+                SelectedAreasOfInterest = string.Join(",", model.SelectedAreasOfInterest),
+                model.IncludeNoAreasOfInterest,
+                RegistrationFromDate = model.RegistrationFromDate.ToDateOnly(),
+                RegistrationToDate = model.RegistrationToDate.ToDateOnly(),
+                AgeRange_From = model.AgeRange.From,
+                AgeRange_To = model.AgeRange.To,
+                GenderOptions = string.Join(",", model.GetGenderOptions()),
+                GenderSameAsSexRegisteredAtBirthOptions = string.Join(",", model.GetGenderSameAsSexRegisteredAtBirthOptions()),
+                EthnicityOptions = string.Join(",", model.GetEthnicityOptions()),
+                HasLongTermCondition = string.Join(",", model.GetHasLongTermCondition()),
+                PostcodeDistricts = string.Join(",", model.PostcodeSearch.GetPostcodeDistricts()),
+                PostcodeRadiusSearch_SearchRadiusMiles = model.PostcodeSearch.PostcodeRadiusSearch?.SearchRadiusMiles,
+                PostcodeRadiusSearch_FullPostcode = model.PostcodeSearch.PostcodeRadiusSearch?.FullPostcode
+            };
 
-            return filteredParticipantCount;
+            try
+            {
+                var maxParticipantId = await context.Participants.Select(i => i.Id).MaxAsync(token);
+
+                for (int startId = 0; startId <= maxParticipantId; startId += batchSize)
+                {
+                    filteredParticipantCount += await context.Participants
+                        .AsNoTracking()
+                        .Where(p => p.Id >= startId && p.Id < startId + batchSize)
+                        .FilterVolunteers(timeProvider, model)
+                        .CountAsync(token);
+                }
+
+                logger.LogInformation(
+                    "Volunteer filter count completed for study {StudyId}: {Count} matches in {DurationMs}ms for query {Query}",
+                    model.StudyId,
+                    filteredParticipantCount,
+                    timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds,
+                    query);
+
+                return filteredParticipantCount;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(
+                    exception,
+                    "Volunteer filter count failed for study {StudyId}: {PartialCount} matches counted in {DurationMs}ms for query {Query}",
+                    model.StudyId,
+                    filteredParticipantCount,
+                    timeProvider.GetElapsedTime(startTimestamp).TotalMilliseconds,
+                    query);
+                throw;
+            }
         }
 
         public async Task<PageDeferred<VolunteerResult>> GetFilteredVolunteersForTestingAsync(
