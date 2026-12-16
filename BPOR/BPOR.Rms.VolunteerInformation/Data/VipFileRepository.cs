@@ -30,7 +30,7 @@ public abstract class VipFileRepository(IMemoryCache cache) : IVipRepository
         });
     }
 
-    private async Task Save(long studyId, VsiPage data, CancellationToken cancellationToken)
+    public async Task Save(long studyId, VsiPage data, CancellationToken cancellationToken)
     {
         var content = JsonSerializer.Serialize(data);
         await CreateOrUpdate(studyId, content, cancellationToken);
@@ -131,7 +131,25 @@ public abstract class VipFileRepository(IMemoryCache cache) : IVipRepository
 
         return false;
     }
+    
+    public async Task<T?> UpdateVsi<T>(int studyId, Func<VsiPage, T> action, Func<VsiPage, bool>? validate,
+        CancellationToken cancellationToken)
+    {
+        var vsi = await Load(studyId, cancellationToken);
+        if (vsi == null)
+        {
+            return default;
+        }
 
+        var result = action(vsi);
+        bool isValid = validate?.Invoke(vsi) ?? true;
+        if (isValid)
+        {
+            await Save(studyId, vsi, cancellationToken);
+        }
+
+        return result;
+    }
     public async Task<T?> UpdateVsi<T>(int studyId, Func<VsiPage, T> action,
         CancellationToken cancellationToken)
     {

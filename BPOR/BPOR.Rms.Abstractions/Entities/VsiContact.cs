@@ -1,6 +1,8 @@
+using BPOR.Rms.Abstractions.Interfaces;
+
 namespace BPOR.Rms.Abstractions.Entities;
 
-public class VsiContact
+public class VsiContact : IId<int>
 {
     public int Id { get; set; }
     public string Name { get; set; }
