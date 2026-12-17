@@ -480,6 +480,9 @@ namespace Dynamo.Stream.Handler.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<bool?>("ReceivePublicInvolvementOpportunities")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("RegistrationConsent")
                         .HasColumnType("tinyint(1)");
 

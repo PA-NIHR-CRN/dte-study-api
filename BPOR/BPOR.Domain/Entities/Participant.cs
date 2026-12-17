@@ -44,6 +44,7 @@ public class Participant : ISoftDelete, ITimestamped, IPersonalInformation
     public int? CommunicationLanguageId { get; set; }
     public int? GenderId { get; set; }
     public bool IsStage2CompleteUtcBackfilled { get; set; } = false;
+    public bool? ReceivePublicInvolvementOpportunities { get; set; }
 
     public DailyLifeImpact DailyLifeImpact { get; set; }
     public CommunicationLanguage CommunicationLanguage { get; set; }
@@ -66,6 +67,7 @@ public class Participant : ISoftDelete, ITimestamped, IPersonalInformation
     public ParticipantLocation? ParticipantLocation { get; set; }
     public ICollection<ParticipantContactMethod> ContactMethodId { get; set; } =
         new List<ParticipantContactMethod>();
+
 
     public void Anonymise()
     {

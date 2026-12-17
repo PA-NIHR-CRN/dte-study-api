@@ -2,12 +2,10 @@ using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
 using Amazon.DynamoDBv2.Model;
 using BPOR.Domain.Entities;
-using BPOR.Domain.Entities.Configuration;
 using BPOR.Domain.Enums;
 using BPOR.Domain.Extensions;
 using BPOR.Registration.Stream.Handler.Services;
 using Microsoft.Extensions.Logging;
-using NetTopologySuite.Geometries;
 using NIHR.Infrastructure;
 
 namespace BPOR.Registration.Stream.Handler.Mappers;
@@ -46,7 +44,10 @@ public class ParticipantMapper : IParticipantMapper
 
         foreach (var identifier in identifiers)
         {
-            if (identifier.Value == Guid.Empty) continue;
+            if (identifier.Value == Guid.Empty)
+            {
+                continue;
+            }
 
             if (!participant.ParticipantIdentifiers.Any(pi =>
                     pi.Value == identifier.Value && pi.IdentifierTypeId == identifier.Type))
@@ -166,6 +167,8 @@ public class ParticipantMapper : IParticipantMapper
         destination.DailyLifeImpactId = _refDataService.GetDailyLifeImpactId(source.DisabilityDescription);
         destination.CreatedAt = destination.Id == 0 ? source.CreatedAtUtc : destination.CreatedAt;
         destination.UpdatedAt = source.UpdatedAtUtc.HasValue ? source.UpdatedAtUtc.Value : source.CreatedAtUtc;
+
+        destination.ReceivePublicInvolvementOpportunities = source.ReceivePublicInvolvementOpportunities;
 
         #region CRNCC-2718
         // CRNCC-2718 - Only copy stage 2 complete values if the reporting database does not already hold a value
