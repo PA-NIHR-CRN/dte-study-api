@@ -391,10 +391,9 @@ public class VolunteerController(ParticipantDbContext context,
                         IsSuccess = true,
                         Title = "Success",
                         Heading = bodyText,
-                        Body = totalPreviouslyEnrolled > 0 ? subBodyText : null,
-                        LinkText = "Return to the study details page",
-                        LinkUrl = Url.ActionLink("Details", "Study", new { id = model.StudyId })
+                        Body = totalPreviouslyEnrolled > 0 ? subBodyText : null
                     });
+                    TempData["RecruitedSubmissionSuccess"] = true;
                 }
 
                 if (totalEnrolled == 0 && totalPreviouslyEnrolled > 0)
@@ -403,10 +402,9 @@ public class VolunteerController(ParticipantDbContext context,
                     {
                         IsSuccess = true,
                         Title = "Success",
-                        Heading = subBodyText,
-                        LinkText = "Return to the study details page",
-                        LinkUrl = Url.ActionLink("Details", "Study", new { id = model.StudyId })
+                        Heading = subBodyText
                     });
+                    TempData["RecruitedSubmissionSuccess"] = true;
                 }
             }
         }
