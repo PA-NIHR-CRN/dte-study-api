@@ -23,7 +23,8 @@ namespace BPOR.Rms.Models.Filter
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (!string.IsNullOrEmpty(PostcodeDistricts) && PostcodeRadiusSearch.HasValue())
+            if (!string.IsNullOrEmpty(PostcodeDistricts) &&
+                (PostcodeRadiusSearch.FullPostcode.HasValue || PostcodeRadiusSearch.SearchRadiusMiles.HasValue))
             {
                 yield return new ValidationResult("Postcode district search and Full postcode search cannot be applied at the same time", [nameof(PostcodeDistricts)]);
             }
@@ -75,18 +76,6 @@ namespace BPOR.Rms.Models.Filter
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-
-            if (FullPostcode.HasValue && SearchRadiusMiles is null)
-            {
-                var results = new List<ValidationResult>();
-                if (!Validator.TryValidateProperty(SearchRadiusMiles, validationContext, results))
-                {
-                    foreach (var item in results)
-                    {
-                        yield return new ValidationResult(item.ErrorMessage, [nameof(SearchRadiusMiles)]);
-                    }
-                }
-            }
 
             if (!FullPostcode.HasValue && SearchRadiusMiles != null)
             {
