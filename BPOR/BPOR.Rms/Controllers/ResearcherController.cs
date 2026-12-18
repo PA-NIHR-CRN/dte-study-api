@@ -7,14 +7,19 @@ using BPOR.Rms.Startup;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NIHR.GovUk.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace BPOR.Rms.Controllers;
 
-public class ResearcherController(ParticipantDbContext context, ICurrentUserProvider<User> currentUserProvider) : Controller
+public class ResearcherController(ParticipantDbContext context, ICurrentUserProvider<User> currentUserProvider, ILogger<ResearcherController> logger) : Controller
 {
-    public IActionResult TermsAndConditions()
+    [HttpGet]
+    public IActionResult TermsAndConditions(bool agreedToTermsAndConditions = false)
     {
-        return View(new ResearcherTermsAndConditionsViewModel());
+        return View(new ResearcherTermsAndConditionsViewModel
+        {
+            AgreedToTermsAndConditions = agreedToTermsAndConditions
+        });
     }
 
     [HttpPost]
@@ -113,6 +118,12 @@ public class ResearcherController(ParticipantDbContext context, ICurrentUserProv
                             model.GotoNextStep();
                             break;
                     }
+
+                    if (model.Completed && model.Step == model.TotalSteps)
+                    {
+                        model.OriginalAnswers = null;
+                        ModelState.Remove(nameof(model.OriginalAnswers));
+                    }
                 }
             }
         }
@@ -122,34 +133,36 @@ public class ResearcherController(ParticipantDbContext context, ICurrentUserProv
             // TODO: Needs to be more robust when there are other action names
             ModelState.Clear();
 
+            if (model.Completed && model.Step < model.TotalSteps)
+            {
+                if (string.IsNullOrEmpty(model.OriginalAnswers))
+                {
+                    logger.LogWarning("Back from an edited study answer has no original answers");
+                    return BadRequest("Original study answers are missing");
+                }
+
+                try
+                {
+                    model = JsonSerializer.Deserialize<ResearcherStudyFormViewModel>(model.OriginalAnswers)
+                        ?? throw new JsonException("Original study answers are empty");
+                }
+                catch (JsonException exception)
+                {
+                    logger.LogWarning(exception, "Back from an edited study answer has invalid original answers");
+                    return BadRequest("Original study answers are invalid");
+                }
+
+                model.Step = model.TotalSteps;
+                model.Completed = true;
+            }
             // Skip step if dependency questions are not required
-            if (model.Step == 4 && model.PortfolioSubmissionStatus != SubmittedType.Yes)
+            else if (model.Step == 4 && model.PortfolioSubmissionStatus != SubmittedType.Yes)
             {
                 model.GotoNextStep(2);
-            }
-            else if (model.Step == 3)
-            {
-                ValidateMandatoryFields(model);
-                if (ModelState.IsValid)
-                {
-                    model.Step = 2;
-                }
             }
             else if (model.Step == 6 && model.HasFunding != NihrFundingStatusType.Yes)
             {
                 model.GotoNextStep(4);
-            }
-            else if (model.Step == 5)
-            {
-                ValidateMandatoryFields(model);
-                if (ModelState.IsValid)
-                {
-                    model.Step = 4;
-                }
-            }
-            else if (model.Completed && model.Step < model.TotalSteps)
-            {
-                model.Step = model.TotalSteps;
             }
             else if (model.Step == 1)
             {
@@ -159,12 +172,20 @@ public class ResearcherController(ParticipantDbContext context, ICurrentUserProv
                 // at the start of the journey so we can start
                 // from any location and the back link
                 // will exit correctly.
-                return RedirectToAction(nameof(TermsAndConditions));
+                return RedirectToAction(nameof(TermsAndConditions), new
+                {
+                    model.AgreedToTermsAndConditions
+                });
             }
             else
             {
                 model.Step--;
             }
+        }
+        else if (model.Completed && model.Step < model.TotalSteps)
+        {
+            model.OriginalAnswers = JsonSerializer.Serialize(model);
+            ModelState.Remove(nameof(model.OriginalAnswers));
         }
 
 
