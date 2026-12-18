@@ -36,7 +36,7 @@ public class Study : ISoftDelete, IAudit
     public int? SubmissionOutcomeId { get; set; }
     public StudyStatusType? StudyStatusId { get; set; }
     public NihrFundingStatusType? HasNihrFunding { get; set; }
-    public int StudyTypeId { get; set; } = 1;
+    public StudyTypeKind StudyTypeId { get; set; } = StudyTypeKind.Study;
     
     public bool IsDeleted { get; set; }
     public DateTime CreatedAt { get; set; }

@@ -15,8 +15,11 @@ public partial class AddStudyType : Migration
             {
                 Id = table.Column<int>(type: "int", nullable: false)
                     .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                Code = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false)
+                    .Annotation("MySql:CharSet", "utf8mb4"),
                 Description = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                    .Annotation("MySql:CharSet", "utf8mb4")
+                    .Annotation("MySql:CharSet", "utf8mb4"),
+                IsDeleted = table.Column<bool>(type: "tinyint(1)", nullable: false)
             },
             constraints: table =>
             {
@@ -26,11 +29,11 @@ public partial class AddStudyType : Migration
 
         migrationBuilder.InsertData(
             table: "SysRefStudyType",
-            columns: new[] { "Id", "Description" },
+            columns: new[] { "Id", "Code", "Description", "IsDeleted" },
             values: new object[,]
             {
-                { 1, "Study" },
-                { 2, "Opportunity" }
+                { 1, "Study", "Study", false },
+                { 2, "Opportunity", "Opportunity", false }
             });
 
         migrationBuilder.AddColumn<int>(

@@ -52,12 +52,12 @@ public class ParticipantDbContext : DbContext
     public DbSet<StudyResearcherEmail> StudyResearcherEmails { get; set; } = null!;
     public DbSet<StudyStatusHistory> StudyStatusHistory { get; set; } = null!;
     public DbSet<StudyStatusReasonHistory> StudyStatusReasonHistory { get; set; } = null!;
-    public DbSet<StudyType> SysRefStudyTypes { get; set; } = null!;
     public DbSet<SubmissionOutcome> SubmissionOutcome { get; set; } = null!;
     public DbSet<Submitted> Submitted { get; set; } = null!;
     public DbSet<SysConfiguration> SysConfigurations { get; set; } = null!;
     public DbSet<RejectedReason> SysRefRejectedReason { get; set; } = null!;
     public DbSet<StudyStatus> SysRefStudyStatus { get; set; } = null!;
+    public DbSet<StudyType> SysRefStudyType { get; set; } = null!;
     public DbSet<WithdrawnReason> SysRefWithdrawnReason { get; set; } = null!;
 
     public DbSet<User> User { get; set; } = null!;

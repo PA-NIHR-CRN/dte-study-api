@@ -1,7 +1,9 @@
+using BPOR.Domain.Enums;
+using NIHR.Infrastructure.EntityFrameworkCore;
+
 namespace BPOR.Domain.Entities.RefData;
 
-public class StudyType
+public class StudyType : ReferenceData<StudyTypeKind>
 {
-    public int Id { get; set; }
-    public string Description { get; set; } = string.Empty;
+    protected override int GetIdAsInt() => (int)Id;
 }

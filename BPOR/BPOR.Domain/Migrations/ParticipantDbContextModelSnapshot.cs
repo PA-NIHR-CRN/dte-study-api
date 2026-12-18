@@ -10085,10 +10085,18 @@ namespace Dynamo.Stream.Handler.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.HasKey("Id");
 
@@ -10098,12 +10106,16 @@ namespace Dynamo.Stream.Handler.Migrations
                         new
                         {
                             Id = 1,
-                            Description = "Study"
+                            Code = "Study",
+                            Description = "Study",
+                            IsDeleted = false
                         },
                         new
                         {
                             Id = 2,
-                            Description = "Opportunity"
+                            Code = "Opportunity",
+                            Description = "Opportunity",
+                            IsDeleted = false
                         });
                 });
 

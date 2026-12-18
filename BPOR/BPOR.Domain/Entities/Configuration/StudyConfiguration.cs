@@ -35,7 +35,7 @@ public class StudyConfiguration : IEntityTypeConfiguration<Study>
             .HasForeignKey(x => x.HasNihrFunding)
             .HasPrincipalKey(x => x.Id);
 
-        builder.Property(x => x.StudyTypeId).HasDefaultValue(1);
+        builder.Property(x => x.StudyTypeId).HasDefaultValue(StudyTypeKind.Study);
 
         builder.HasOne(x => x.StudyType)
             .WithMany()
