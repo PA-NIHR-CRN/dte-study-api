@@ -52,5 +52,3 @@ public class ResearcherBackNavigationTests
         new(new DbContextOptionsBuilder<ParticipantDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 }
-
-
