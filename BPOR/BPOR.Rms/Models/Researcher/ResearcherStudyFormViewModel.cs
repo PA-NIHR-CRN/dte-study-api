@@ -2,12 +2,18 @@
 using System.ComponentModel.DataAnnotations;
 using BPOR.Domain.Enums;
 using NIHR.GovUk.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 
 namespace BPOR.Rms.Models.Researcher
 {
     public class ResearcherStudyFormViewModel : FormWithSteps
     {
         public override int TotalSteps => 8;
+
+        public bool AgreedToTermsAndConditions { get; set; }
+
+        [JsonIgnore]
+        public string? OriginalAnswers { get; set; }
 
         [Display(Name = "Study ID")]
         public int Id { get; set; }
