@@ -10300,6 +10300,7 @@ namespace Dynamo.Stream.Handler.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("StudyTypeId")
+                        .ValueGeneratedOnAdd()
                         .HasDefaultValue(1)
                         .HasColumnType("int");
 

@@ -1,5 +1,3 @@
-using BPOR.Domain.Entities;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -7,8 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace BPOR.Domain.Migrations;
 
-[DbContext(typeof(ParticipantDbContext))]
-[Migration("20261218095022_AddStudyType")]
 public partial class AddStudyType : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
