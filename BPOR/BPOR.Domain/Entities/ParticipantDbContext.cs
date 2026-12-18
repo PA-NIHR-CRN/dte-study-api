@@ -57,6 +57,7 @@ public class ParticipantDbContext : DbContext
     public DbSet<SysConfiguration> SysConfigurations { get; set; } = null!;
     public DbSet<RejectedReason> SysRefRejectedReason { get; set; } = null!;
     public DbSet<StudyStatus> SysRefStudyStatus { get; set; } = null!;
+    public DbSet<StudyType> SysRefStudyType { get; set; } = null!;
     public DbSet<WithdrawnReason> SysRefWithdrawnReason { get; set; } = null!;
 
     public DbSet<User> User { get; set; } = null!;
