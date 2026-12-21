@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BPOR.Domain.Enums;
 using BPOR.Rms.Abstractions.Enums;
 using BPOR.Rms.VolunteerInformation.Controllers;
 using BPOR.Rms.VolunteerInformation.Utility;
@@ -8,7 +9,7 @@ namespace BPOR.Rms.VolunteerInformation.Models;
 
 public class VsiEditModel
 {
-    public bool IsOpportunity { get; set; }
+    public StudyTypeKind StudyKind { get; set; }
 
     [Display(Name = "About the study", Description = "Provide a short description of the study")]
     public string? Description { get; set; }
