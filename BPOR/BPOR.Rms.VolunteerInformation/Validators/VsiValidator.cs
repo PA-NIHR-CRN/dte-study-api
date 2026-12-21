@@ -1,4 +1,5 @@
-﻿using BPOR.Rms.VolunteerInformation.Models;
+﻿using BPOR.Domain.Enums;
+using BPOR.Rms.VolunteerInformation.Models;
 using FluentValidation;
 using NIHR.Infrastructure.AspNetCore.Validation;
 
@@ -12,7 +13,12 @@ public class VsiValidator : AbstractValidator<VsiEditModel>
     public VsiValidator()
     {
         RuleFor(i => i.Description)
-            .NotEmpty().WithMessage("You must enter a description of your study.")
+            .NotEmpty().WithMessage(i => i.StudyKind switch
+            {
+                StudyTypeKind.Study => "You must enter a description of your study.",
+                StudyTypeKind.Opportunity => "You must enter a description of your opportunity.",
+                _ => throw new ArgumentOutOfRangeException(nameof(i.StudyKind), i.StudyKind, "Unsupported study type.")
+            })
             .MaximumLengthWithStandardMessage(Constants.AboutTheStudyMaxLength);
         RuleFor(i => i.StudyType)
             .NotNull().WithMessage("Select an option to continue");

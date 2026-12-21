@@ -1,3 +1,5 @@
+using BPOR.Domain.Entities;
+using BPOR.Domain.Enums;
 using BPOR.Rms.Abstractions.Entities;
 using BPOR.Rms.Abstractions.Enums;
 using BPOR.Rms.Abstractions.Extensions;
@@ -9,6 +11,7 @@ using BPOR.Rms.VolunteerInformation.Validators;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using NIHR.Infrastructure.AspNetCore.Validation;
@@ -21,17 +24,41 @@ namespace BPOR.Rms.VolunteerInformation.Controllers;
 [Authorize(Roles = "Admin")]
 public class VolunteerInformationPageController : VipControllerBase<VsiEditContext>
 {
-    public VolunteerInformationPageController(IVipRepository vipRepository) : base(vipRepository)
+    private readonly IStudyRepository _studyRepository;
+    private Study _study = null!; // Initialised in OnActionExecutionAsync
+
+    public VolunteerInformationPageController(IVipRepository vipRepository, IStudyRepository studyRepository) : base(vipRepository)
     {
+        _studyRepository = studyRepository;
     }
+
+    public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        var studyId = Convert.ToInt32(context.RouteData.Values["studyId"]);
+        var study = await _studyRepository.GetStudy(studyId, context.HttpContext.RequestAborted);
+        if (study is null)
+        {
+            context.Result = NotFound();
+            return;
+        }
+
+        _study = study;
+        await base.OnActionExecutionAsync(context, next);
+    }
+
+    private StudyTypeKind SupportedStudyKind => _study.StudyTypeId switch
+    {
+        StudyTypeKind.Study => StudyTypeKind.Study,
+        StudyTypeKind.Opportunity => StudyTypeKind.Opportunity,
+        _ => throw new ArgumentOutOfRangeException(nameof(_study.StudyTypeId), _study.StudyTypeId, "Unsupported study type.")
+    };
 
     #region Section1
 
     #region Section1_Step1
 
     [HttpGet]
-    public async Task<IActionResult> Section1_Step1(int studyId, VipFlowMode flowMode,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Section1_Step1(int studyId, VipFlowMode flowMode, CancellationToken cancellationToken)
     {
         var data = await VipRepository.GetPage(studyId,
             i => new VsiEditModel
@@ -40,7 +67,13 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
             },
             cancellationToken);
 
-        return data == null ? NotFound() : View(data);
+        if (data == null)
+        {
+            return NotFound();
+        }
+
+        data.StudyKind = SupportedStudyKind;
+        return View(data);
     }
 
 
@@ -49,6 +82,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         [FromForm] VsiEditModel model,
         CancellationToken cancellationToken)
     {
+        model.StudyKind = SupportedStudyKind;
         new VsiValidator().ValidateSpecificProperties(model, i => i.Description).AddToModelState(ModelState);
         if (!ModelState.IsValid)
         {
@@ -875,7 +909,7 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
 
     [HttpPost]
     [ActionName(nameof(Section4))]
-    public async Task<IActionResult> Section4Postback([FromServices] IStudyRepository studyRepository, int studyId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Section4Postback(int studyId, CancellationToken cancellationToken)
     {
         var model = await GetFullPageModel(studyId, cancellationToken);
         if (model == null)
@@ -908,10 +942,11 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
         
     }
 
-    private static VsiEditModel? CreateModel(VsiPage? i)
+    private VsiEditModel? CreateModel(VsiPage? i)
     {
         return i == null ? null : new VsiEditModel
         {
+            StudyKind = _study.StudyTypeId,
             Description = i.Description,
             StudyType = i.StudyType,
             WhatYouWillDo = i.WhatYouWillDo,
@@ -977,15 +1012,9 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
     }
 
     [HttpPost]
-    public async Task<IActionResult> Reset([FromServices] IStudyRepository studyRepository, int studyId,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Reset(int studyId, CancellationToken cancellationToken)
     {
-        var study = await studyRepository.GetStudy(studyId, cancellationToken);
-        if (study == null)
-        {
-            return NotFound();
-        }
-        await VipRepository.ResetPage(study, cancellationToken);
+        await VipRepository.ResetPage(_study, cancellationToken);
         return RedirectToAction("Section1_Step1", new { studyId, flowMode = VipFlowMode.Create });
     }
 
