@@ -9984,6 +9984,44 @@ namespace Dynamo.Stream.Handler.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BPOR.Domain.Entities.RefData.StudyType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SysRefStudyType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Study",
+                            Description = "Study",
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Opportunity",
+                            Description = "Opportunity",
+                            IsDeleted = false
+                        });
+                });
+
             modelBuilder.Entity("BPOR.Domain.Entities.RefData.SubmissionOutcome", b =>
                 {
                     b.Property<int>("Id")
@@ -10073,48 +10111,6 @@ namespace Dynamo.Stream.Handler.Migrations
                             Id = 3,
                             Code = "Not yet, but will be submitted",
                             Description = "Not yet, but will be submitted",
-                            IsDeleted = false
-                        });
-                });
-
-            modelBuilder.Entity("BPOR.Domain.Entities.RefData.StudyType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("tinyint(1)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SysRefStudyType");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Code = "Study",
-                            Description = "Study",
-                            IsDeleted = false
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Code = "Opportunity",
-                            Description = "Opportunity",
                             IsDeleted = false
                         });
                 });
@@ -10313,8 +10309,8 @@ namespace Dynamo.Stream.Handler.Migrations
 
                     b.Property<int>("StudyTypeId")
                         .ValueGeneratedOnAdd()
-                        .HasDefaultValue(1)
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int?>("SubmissionOutcomeId")
                         .HasColumnType("int");

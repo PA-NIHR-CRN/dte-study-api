@@ -13,9 +13,10 @@ using NetTopologySuite.Geometries;
 namespace BPOR.Domain.Migrations
 {
     [DbContext(typeof(ParticipantDbContext))]
-    [Migration("20261218095022_AddStudyType")]
-    partial class AddStudyType
+    [Migration("20261221093018_CRNCC-3396-Added-Study-Opportunity")]
+    partial class CRNCC3396AddedStudyOpportunity
     {
+        /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
@@ -9986,6 +9987,44 @@ namespace BPOR.Domain.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BPOR.Domain.Entities.RefData.StudyType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SysRefStudyType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Study",
+                            Description = "Study",
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Opportunity",
+                            Description = "Opportunity",
+                            IsDeleted = false
+                        });
+                });
+
             modelBuilder.Entity("BPOR.Domain.Entities.RefData.SubmissionOutcome", b =>
                 {
                     b.Property<int>("Id")
@@ -10075,48 +10114,6 @@ namespace BPOR.Domain.Migrations
                             Id = 3,
                             Code = "Not yet, but will be submitted",
                             Description = "Not yet, but will be submitted",
-                            IsDeleted = false
-                        });
-                });
-
-            modelBuilder.Entity("BPOR.Domain.Entities.RefData.StudyType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("tinyint(1)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SysRefStudyType");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Code = "Study",
-                            Description = "Study",
-                            IsDeleted = false
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Code = "Opportunity",
-                            Description = "Opportunity",
                             IsDeleted = false
                         });
                 });
@@ -10315,8 +10312,8 @@ namespace BPOR.Domain.Migrations
 
                     b.Property<int>("StudyTypeId")
                         .ValueGeneratedOnAdd()
-                        .HasDefaultValue(1)
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int?>("SubmissionOutcomeId")
                         .HasColumnType("int");
