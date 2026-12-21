@@ -36,6 +36,7 @@ public class Study : ISoftDelete, IAudit
     public int? SubmissionOutcomeId { get; set; }
     public StudyStatusType? StudyStatusId { get; set; }
     public NihrFundingStatusType? HasNihrFunding { get; set; }
+    public StudyTypeKind StudyTypeId { get; set; } = StudyTypeKind.Study;
     
     public bool IsDeleted { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -47,6 +48,7 @@ public class Study : ISoftDelete, IAudit
     public SubmissionOutcome? SubmissionOutcome { get; set; }
     public StudyStatus? StudyStatus { get; set; }
     public NihrFundingStatus? NihrFundingStatus { get; set; }
+    public StudyType? StudyType { get; set; }
     
     /// <summary>
     /// Temporary column to record the VS ID from the pipeline spreadsheet - this can be removed once the spreadsheet

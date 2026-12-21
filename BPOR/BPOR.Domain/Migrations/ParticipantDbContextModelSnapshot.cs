@@ -9984,6 +9984,44 @@ namespace Dynamo.Stream.Handler.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BPOR.Domain.Entities.RefData.StudyType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SysRefStudyType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Study",
+                            Description = "Study",
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Opportunity",
+                            Description = "Opportunity",
+                            IsDeleted = false
+                        });
+                });
+
             modelBuilder.Entity("BPOR.Domain.Entities.RefData.SubmissionOutcome", b =>
                 {
                     b.Property<int>("Id")
@@ -10269,6 +10307,11 @@ namespace Dynamo.Stream.Handler.Migrations
                     b.Property<int?>("StudyStatusId")
                         .HasColumnType("int");
 
+                    b.Property<int>("StudyTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<int?>("SubmissionOutcomeId")
                         .HasColumnType("int");
 
@@ -10289,6 +10332,8 @@ namespace Dynamo.Stream.Handler.Migrations
                     b.HasIndex("HasNihrFunding");
 
                     b.HasIndex("StudyStatusId");
+
+                    b.HasIndex("StudyTypeId");
 
                     b.HasIndex("SubmissionOutcomeId");
 
@@ -10881,6 +10926,12 @@ namespace Dynamo.Stream.Handler.Migrations
                         .WithMany()
                         .HasForeignKey("StudyStatusId");
 
+                    b.HasOne("BPOR.Domain.Entities.RefData.StudyType", "StudyType")
+                        .WithMany()
+                        .HasForeignKey("StudyTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("BPOR.Domain.Entities.RefData.SubmissionOutcome", "SubmissionOutcome")
                         .WithMany()
                         .HasForeignKey("SubmissionOutcomeId");
@@ -10892,6 +10943,8 @@ namespace Dynamo.Stream.Handler.Migrations
                     b.Navigation("NihrFundingStatus");
 
                     b.Navigation("StudyStatus");
+
+                    b.Navigation("StudyType");
 
                     b.Navigation("SubmissionOutcome");
 

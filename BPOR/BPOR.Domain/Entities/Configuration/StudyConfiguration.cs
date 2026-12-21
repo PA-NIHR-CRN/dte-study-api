@@ -34,5 +34,12 @@ public class StudyConfiguration : IEntityTypeConfiguration<Study>
             .WithMany()
             .HasForeignKey(x => x.HasNihrFunding)
             .HasPrincipalKey(x => x.Id);
+
+        builder.Property(x => x.StudyTypeId).HasDefaultValue(StudyTypeKind.Study);
+
+        builder.HasOne(x => x.StudyType)
+            .WithMany()
+            .HasForeignKey(x => x.StudyTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
