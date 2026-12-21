@@ -1,6 +1,7 @@
 using BPOR.Rms.Abstractions.Entities;
 using BPOR.Rms.Abstractions.Enums;
 using BPOR.Rms.Abstractions.Extensions;
+using BPOR.Domain.Enums;
 using BPOR.Rms.VolunteerInformation.Data;
 using BPOR.Rms.VolunteerInformation.Models;
 using BPOR.Rms.VolunteerInformation.Settings;
@@ -31,8 +32,15 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
 
     [HttpGet]
     public async Task<IActionResult> Section1_Step1(int studyId, VipFlowMode flowMode,
+        [FromServices] IStudyRepository studyRepository,
         CancellationToken cancellationToken)
     {
+        var study = await studyRepository.GetStudy(studyId, cancellationToken);
+        if (study == null)
+        {
+            return NotFound();
+        }
+
         var data = await VipRepository.GetPage(studyId,
             i => new VsiEditModel
             {
@@ -40,15 +48,29 @@ public class VolunteerInformationPageController : VipControllerBase<VsiEditConte
             },
             cancellationToken);
 
-        return data == null ? NotFound() : View(data);
+        if (data == null)
+        {
+            return NotFound();
+        }
+
+        data.IsOpportunity = study.StudyTypeId == StudyTypeKind.Opportunity;
+        return View(data);
     }
 
 
     [HttpPost]
     public async Task<IActionResult> Section1_Step1(
         [FromForm] VsiEditModel model,
+        [FromServices] IStudyRepository studyRepository,
         CancellationToken cancellationToken)
     {
+        var study = await studyRepository.GetStudy(EditContext.StudyId, cancellationToken);
+        if (study == null)
+        {
+            return NotFound();
+        }
+
+        model.IsOpportunity = study.StudyTypeId == StudyTypeKind.Opportunity;
         new VsiValidator().ValidateSpecificProperties(model, i => i.Description).AddToModelState(ModelState);
         if (!ModelState.IsValid)
         {

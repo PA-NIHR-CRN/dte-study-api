@@ -7,7 +7,20 @@
     Layout = "_VsiEditLayoutForm";
 }
 
-<form-group for="Description" label-class="govuk-heading-l">
-    <textarea rows="5" class="govuk-textarea" asp-for="Description" maxlength="@Constants.AboutTheStudyMaxLength"></textarea>
-    <body-text>You can add up to @Constants.AboutTheStudyMaxLength characters</body-text>
-</form-group>
+@if (Model.IsOpportunity)
+{
+    <form-group for="Description" label="About the opportunity" label-class="govuk-heading-l"
+                description="Provide a detailed description of the opportunity. You will be asked to provide information about participants later. If there is a specific date when the opportunity will end, you can provide this information here.">
+        <govuk-text-area asp-for="Description" max-length="@Constants.AboutTheStudyMaxLength" />
+    </form-group>
+    <govuk-details caption="How to format your description">
+        Write in plain English and use short sentences. Try to break long walls of text into short paragraphs.
+    </govuk-details>
+}
+else
+{
+    <form-group for="Description" label-class="govuk-heading-l">
+        <textarea rows="5" class="govuk-textarea" asp-for="Description" maxlength="@Constants.AboutTheStudyMaxLength"></textarea>
+        <body-text>You can add up to @Constants.AboutTheStudyMaxLength characters</body-text>
+    </form-group>
+}

@@ -12,7 +12,9 @@ public class VsiValidator : AbstractValidator<VsiEditModel>
     public VsiValidator()
     {
         RuleFor(i => i.Description)
-            .NotEmpty().WithMessage("You must enter a description of your study.")
+            .NotEmpty().WithMessage(i => i.IsOpportunity
+                ? "You must enter a description of your opportunity."
+                : "You must enter a description of your study.")
             .MaximumLengthWithStandardMessage(Constants.AboutTheStudyMaxLength);
         RuleFor(i => i.StudyType)
             .NotNull().WithMessage("Select an option to continue");

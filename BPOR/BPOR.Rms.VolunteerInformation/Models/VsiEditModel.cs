@@ -8,6 +8,8 @@ namespace BPOR.Rms.VolunteerInformation.Models;
 
 public class VsiEditModel
 {
+    public bool IsOpportunity { get; set; }
+
     [Display(Name = "About the study", Description = "Provide a short description of the study")]
     public string? Description { get; set; }
     
